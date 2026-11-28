@@ -963,6 +963,7 @@ function syncToolbar() {
   $('#grid-size').value = state.grid;
   if (state.barView) {
     $('#bar-label').textContent = `${state.barIndex + 1}/${barCount()}`;
+    $('#bar-badge').textContent = String(state.barIndex + 1);
     $('#bar-prev').disabled = state.barIndex <= 0;
     $('#bar-next').disabled = state.barIndex >= barCount() - 1;
   }
