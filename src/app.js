@@ -22,6 +22,7 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 const BUILD = '2026-11-15.6';
 const PIANO_W_MIN = 20; // narrowest / widest white key of the piano board (pinch changes it)
 const PIANO_W_MAX = 100;
+const PIANO_BAR_SHRINK = 0.7; // one-bar view: scale of the bar while the keyboard is shown
 $('#build').textContent = `build ${BUILD}`;
 const ZOOM_MIN = 0.3;
 const ZOOM_MAX = 4;
@@ -487,6 +488,7 @@ function barGeometry() {
   let sc = Math.min(2.4, availW / natural);
   const heightAt = (W) => Math.max(...shown.map((w) => layoutScore(sliceBar(w, state.barIndex).slice, W, true, false, true, { timed: true, bare: true }).height));
   sc = Math.min(sc, availH / heightAt(availW / sc));
+  if (state.piano) sc *= PIANO_BAR_SHRINK; // the music keyboard is open: a smaller bar, so it sits clear above the keys
   return { W: availW / sc, s: sc };
 }
 
@@ -963,6 +965,7 @@ function syncToolbar() {
   $('#grid-size').value = state.grid;
   if (state.barView) {
     $('#bar-label').textContent = `${state.barIndex + 1}/${barCount()}`;
+    $('#bar-badge').textContent = String(state.barIndex + 1);
     $('#bar-prev').disabled = state.barIndex <= 0;
     $('#bar-next').disabled = state.barIndex >= barCount() - 1;
   }
