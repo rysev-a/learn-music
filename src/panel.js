@@ -16,6 +16,7 @@ export const DEFAULT_ORDER = [
   'voice-2', 'rest', 'piano',
   'sound', 'tempo', 'undo',
   'redo', 'check', 'play',
+  'pos-prev', 'pos-next', 'pos-end',
   'erase', 'erase-note', 'erase-bar',
   'pin', 'zoom-out', 'zoom-in',
   'settings', 'bar-mode', 'bar-prev',
@@ -24,7 +25,7 @@ export const DEFAULT_ORDER = [
 ];
 
 /** The tools a layout saved before the speed tool existed knew about. */
-export const LEGACY_TOOLS = DEFAULT_ORDER.filter((id) => id !== 'tempo' && id !== 'wrap');
+export const LEGACY_TOOLS = DEFAULT_ORDER.filter((id) => id !== 'tempo' && id !== 'wrap' && !id.startsWith('pos-'));
 
 const trim = (order) => {
   const out = [...order];

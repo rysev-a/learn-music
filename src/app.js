@@ -204,6 +204,29 @@ function moveBySlot(dir) {
   setCursorTime(activeVoice(), next);
 }
 
+/**
+ * Move the place where the next note goes one step. In the one-bar view a step is one split (dotted line) and may
+ * cross into the neighbouring bar; otherwise it is the previous / next moment where a note starts.
+ */
+function stepPosition(dir) {
+  if (!(state.full && state.barView)) return moveBySlot(dir);
+  const which = state.target;
+  const L = barLength(state[which]);
+  const step = gridBeats();
+  const t = clamp(Math.round(cursorTime(which) / step + dir) * step, 0, barCount() * L - step);
+  state.cursor = { voice: activeVoice(), t };
+  syncSelection();
+  state.barIndex = Math.floor(t / L + EPS);
+  render();
+}
+
+/** Put the place for the next note behind the last note of the active voice. */
+function positionAtEnd() {
+  goToEnd(activeVoice());
+  if (state.barView) state.barIndex = clamp(Math.floor(cursorTime() / barLength(state[state.target]) + EPS), 0, barCount() - 1);
+  render();
+}
+
 /** After a note is entered: select it and move the cursor behind it. `insert` keeps voice 1 in insert mode. */
 /** A sharp / flat / natural is used up by the note it was entered with, unless the lock is on. */
 function spendAccidental(note) {
@@ -960,6 +983,7 @@ function syncToolbar() {
   $('#full-zoom-in').disabled = state.pinned || state.barView || state.zoom >= ZOOM_MAX;
   $('#full-zoom-out').disabled = state.pinned || state.barView || state.zoom <= ZOOM_MIN;
   $('#bar-mode').setAttribute('aria-pressed', String(state.barView));
+  $('#pos-prev').disabled = cursorTime() <= EPS;
   $('#bars-wrap').setAttribute('aria-pressed', String(state.barsPerLine > 0));
   $('#bars-wrap').disabled = state.barView;
   $('#grid-size').value = state.grid;
@@ -1169,6 +1193,9 @@ function bindToolbar() {
     render();
     applyBoard();
   });
+  $('#pos-prev').addEventListener('click', () => stepPosition(-1));
+  $('#pos-next').addEventListener('click', () => stepPosition(1));
+  $('#pos-end').addEventListener('click', positionAtEnd);
   $('#bar-prev').addEventListener('click', () => stepBar(-1));
   $('#bar-next').addEventListener('click', () => stepBar(1));
   $('#grid-size').innerHTML = GRIDS.map(([k, label]) => `<option value="${k}">${label}</option>`).join('');
@@ -1869,6 +1896,7 @@ const PANEL_TOOLS = {
   undo: '#undo', redo: '#redo', check: '#check',
   play: '#full-play', 'zoom-out': '#full-zoom-out', 'zoom-in': '#full-zoom-in', 'bar-mode': '#bar-mode', wrap: '#bars-wrap', pin: '#board-pin',
   settings: '#panel-settings', exit: '#full-exit', tempo: '#tempo-open',
+  'pos-prev': '#pos-prev', 'pos-next': '#pos-next', 'pos-end': '#pos-end',
   'bar-prev': '#bar-prev', 'bar-label': '#bar-label', 'bar-next': '#bar-next', 'grid-size': '#grid-size',
 };
 const PANEL_NAMES = {
@@ -1878,6 +1906,7 @@ const PANEL_NAMES = {
   undo: 'Undo', redo: 'Redo', check: 'Check', play: 'Play', 'zoom-out': 'Smaller notes', 'zoom-in': 'Larger notes',
   'bar-mode': 'One-bar view', wrap: 'Bars per line', pin: 'Fix position and zoom', settings: 'Panel layout (stays)', exit: 'Leave full screen (stays)',
   'bar-prev': 'Previous bar', 'bar-label': 'Bar number', 'bar-next': 'Next bar', 'grid-size': 'Split size', tempo: 'Speed (BPM)',
+  'pos-prev': 'Insert position back', 'pos-next': 'Insert position forward', 'pos-end': 'Insert position at the end',
 };
 const PANEL_IDS = Object.keys(PANEL_TOOLS);
 // these show only when they apply (the one-bar view, the eraser being on); their cell stays empty meanwhile

@@ -409,13 +409,14 @@ test('speed: limits, favourites, names', () => {
 test('tool panel: a tool added later joins a saved layout, unless it was hidden on purpose', () => {
   assert.ok(!LEGACY_TOOLS.includes('tempo') && DEFAULT_ORDER.includes('tempo'));
   assert.ok(!LEGACY_TOOLS.includes('wrap') && DEFAULT_ORDER.includes('wrap'));
+  assert.ok(!LEGACY_TOOLS.includes('pos-next') && DEFAULT_ORDER.includes('pos-next'));
   // a layout saved before the speed tool: it gets the first empty cell
   const saved = ['dur-w', null, 'dur-h', 'settings', 'exit'];
   const r = addNewTools(saved, LEGACY_TOOLS);
-  assert.deepEqual(r.order, ['dur-w', 'tempo', 'dur-h', 'settings', 'exit', 'wrap']);
+  assert.deepEqual(r.order, ['dur-w', 'tempo', 'dur-h', 'settings', 'exit', 'pos-prev', 'pos-next', 'pos-end', 'wrap']);
   assert.ok(r.seen.includes('tempo'));
   // no empty cell: at the end
-  assert.deepEqual(addNewTools(['dur-w', 'exit'], LEGACY_TOOLS).order, ['dur-w', 'exit', 'tempo', 'wrap']);
+  assert.deepEqual(addNewTools(['dur-w', 'exit'], LEGACY_TOOLS).order, ['dur-w', 'exit', 'tempo', 'pos-prev', 'pos-next', 'pos-end', 'wrap']);
   // already known (the user hid it): it stays hidden
   assert.deepEqual(addNewTools(['dur-w', 'exit'], DEFAULT_ORDER).order, ['dur-w', 'exit']);
   // nothing new: nothing changes
